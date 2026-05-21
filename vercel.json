@@ -1,5 +1,5 @@
-node_modules/
-dist/
-.env
-.env.local
-.DS_Store
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "framework": "vite"
+}
