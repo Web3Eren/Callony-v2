@@ -1,0 +1,50 @@
+// src/utils/search.js
+
+export function normalize(s = "") {
+  return s.toLowerCase()
+    .replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s")
+    .replace(/ı/g, "i").replace(/ö/g, "o").replace(/ç/g, "c");
+}
+
+function hotelText(h) {
+  return [
+    h.name, h.region, h.concept, h.targetCustomer,
+    ...(h.tags || []),
+    ...(h.strengths || []),
+    h.hasAquapark ? "aquapark su kaydiragi" : "",
+    h.hasKidsClub ? "cocuk kulubu mini club kids" : "",
+    h.ageLimit > 0 ? "adult only yetiskin" : "",
+    h.hasPrivateBeach ? "ozel plaj" : "",
+  ].join(" ");
+}
+
+function faqText(f) {
+  return [f.question, f.answer, f.category, ...(f.tags || [])].join(" ");
+}
+
+export function searchAll(query, hotels, faqs) {
+  if (!query || query.trim().length < 2) return { hotels: [], faqs: [] };
+  const terms = normalize(query).split(/\s+/).filter(Boolean);
+  const score = (text) => terms.reduce((s, t) => s + (normalize(text).includes(t) ? 1 : 0), 0);
+
+  return {
+    hotels: hotels
+      .map((h) => ({ ...h, _s: score(hotelText(h)) }))
+      .filter((h) => h._s > 0)
+      .sort((a, b) => b._s - a._s),
+    faqs: faqs
+      .map((f) => ({ ...f, _s: score(faqText(f)) }))
+      .filter((f) => f._s > 0)
+      .sort((a, b) => b._s - a._s),
+  };
+}
+
+// Otel context'ini AI'ya göndermek için özet string üretir
+export function buildHotelContext(hotels) {
+  return hotels
+    .map(
+      (h) =>
+        `${h.name} (${h.region}): ${h.concept}. Güçlü yönler: ${h.strengths.join(", ")}. Hedef: ${h.targetCustomer}.`
+    )
+    .join("\n");
+}

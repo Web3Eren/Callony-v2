@@ -1,0 +1,5 @@
+# Bu dosyayı .env olarak kopyalayıp local geliştirme için kullanın.
+# Gerçek değerleri ASLA Git'e push etmeyin!
+# Vercel'de bu değeri Settings > Environment Variables bölümüne ekleyin.
+
+ANTHROPIC_API_KEY=sk-ant-xxxxxxxxxxxxx
